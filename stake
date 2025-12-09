@@ -1,0 +1,291 @@
+-- ts file was generated at discord.gg/25ms
+
+local vu1 = game:GetService("TweenService")
+local vu2 = game:GetService("RunService")
+local vu3 = game.Players.LocalPlayer
+local vu4 = (vu3.Character or vu3.CharacterAdded:Wait()):WaitForChild("HumanoidRootPart")
+
+-- 🔑 KEYシステム関連の変数
+local IS_KEY_VALID = false -- キーが有効かどうかのフラグ
+local CORRECT_KEY = "admmkami" -- 正しいキー
+
+local vu5 = false -- Auto Kill の ON/OFF
+local vu6 = nil
+local vu7 = nil
+
+local function vu8()
+    if vu6 and vu6.Parent then
+        return vu6
+    end
+    vu6 = Instance.new("Part")
+    vu6.Name = "RaidAnchor"
+    vu6.Anchored = true
+    vu6.Transparency = 1
+    vu6.CanCollide = false
+    vu6.Size = Vector3.new(2, 2, 2)
+    vu6.Parent = workspace
+    vu6.Position = vu4.Position - Vector3.new(0, 3, 0)
+    return vu6
+end
+local function vu12(p9)
+    local vu10 = vu8()
+    if vu7 then
+        vu7:Disconnect()
+    end
+    vu7 = vu2.Heartbeat:Connect(function()
+        if vu4 and vu10 then
+            vu4.CFrame = CFrame.new(vu10.Position)
+        end
+    end)
+    local v11 = (vu10.Position - p9).Magnitude / 350
+    vu1:Create(vu10, TweenInfo.new(v11, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), {
+        Position = p9
+    }):Play()
+end
+
+-- 📌 メインの Kill All ループ 
+task.spawn(function()
+    vu2.Heartbeat:Connect(function()
+        if vu5 and IS_KEY_VALID then
+            pcall(function()
+                local v13, v14, v15 = pairs(workspace.Enemies:GetDescendants())
+                while true do
+                    local v16
+                    v15, v16 = v13(v14, v15)
+                    if v15 == nil then
+                        break
+                    end
+                    if v16:FindFirstChild("Humanoid") and (v16:FindFirstChild("HumanoidRootPart") and v16.Humanoid.Health > 0) then
+                        repeat
+                            vu2.Heartbeat:Wait()
+                            v16.Humanoid.Health = 0
+                            v16.HumanoidRootPart.CanCollide = false
+                            sethiddenproperty(vu3, "SimulationRadius", math.huge)
+                        until not (v16.Parent and workspace.Enemies:FindFirstChild(v16.Name))
+                    end
+                end
+            end)
+        end
+    end)
+end)
+
+-- 📌 Auto Teleport ループ
+task.spawn(function()
+    while true do
+        if not task.wait(1) then
+            return
+        end
+        if vu5 and IS_KEY_VALID then
+            local v17, v18, v19 = ipairs({
+                "Island 5",
+                "Island 4",
+                "Island 3",
+                "Island 2",
+                "Island 1"
+            })
+            while true do
+                local v20
+                v19, v20 = v17(v18, v19)
+                if v19 == nil then
+                    break
+                end
+                local v21 = game:GetService("Workspace")._WorldOrigin.Locations:FindFirstChild(v20)
+                if v21 then
+                    vu12(v21.CFrame * CFrame.new(0, 70, 100))
+                    break
+                end
+            end
+        end
+    end
+end)
+
+-- --- UI (かっこよくした部分) ---
+
+local vu22 = Instance.new("ScreenGui", vu3:WaitForChild("PlayerGui"))
+vu22.Name = "KillAllGUI"
+vu22.ResetOnSpawn = false
+local v23 = Instance.new("Frame", vu22)
+v23.Size = UDim2.new(0, 250, 0, 150) -- サイズを少し大きくする
+v23.Position = UDim2.new(0.3, 0, 0.3, 0)
+v23.BackgroundColor3 = Color3.fromRGB(30, 30, 30) -- ダークな背景色
+v23.Active = true
+v23.Draggable = true
+Instance.new("UICorner", v23).CornerRadius = UDim.new(0, 12)
+
+-- 🔑 UI Gradient Frame Border
+local GRADIENT_BORDER = Instance.new("ImageLabel", v23)
+GRADIENT_BORDER.Size = UDim2.new(1, 0, 1, 0)
+GRADIENT_BORDER.BackgroundTransparency = 1
+GRADIENT_BORDER.Image = "rbxassetid://9086121876" -- Placeholder for a nice gradient image (assuming a common asset)
+GRADIENT_BORDER.ScaleType = Enum.ScaleType.Slice
+GRADIENT_BORDER.SliceCenter = Rect.new(10, 10, 10, 10)
+GRADIENT_BORDER.ZIndex = v23.ZIndex - 1
+
+-- 🔑 UI Shadow
+local UI_SHADOW = Instance.new("ImageLabel", v23)
+UI_SHADOW.Size = UDim2.new(1, 10, 1, 10)
+UI_SHADOW.Position = UDim2.new(0, -5, 0, -5)
+UI_SHADOW.BackgroundTransparency = 1
+UI_SHADOW.Image = "rbxassetid://6341235123" -- Placeholder for a soft shadow image (assuming a common asset)
+UI_SHADOW.ImageColor3 = Color3.fromRGB(0, 0, 0)
+UI_SHADOW.ImageTransparency = 0.5
+UI_SHADOW.ZIndex = v23.ZIndex - 2
+
+
+-- タイトルラベル
+local vu24 = Instance.new("TextLabel", v23)
+vu24.Size = UDim2.new(1, - 40, 0, 30)
+vu24.Position = UDim2.new(0, 10, 0, 5)
+vu24.BackgroundTransparency = 1
+vu24.Text = "🔑 keyを入力..."
+vu24.Font = Enum.Font.GothamBold
+vu24.TextSize = 18
+vu24.TextColor3 = Color3.new(1, 1, 1)
+vu24.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Color Cycling (変更なし)
+task.spawn(function()
+    while vu24 do
+        for v25 = 0, 1, 0.01 do
+            vu24.TextColor3 = Color3.fromHSV(v25, 1, 1)
+            task.wait(0.03)
+        end
+    end
+end)
+
+-- 開発者情報
+local v26 = Instance.new("TextLabel", v23)
+v26.Size = UDim2.new(0, 80, 0, 20)
+v26.Position = UDim2.new(1, - 115, 0, 11)
+v26.BackgroundTransparency = 1
+v26.Text = "ADMM hub"
+v26.TextColor3 = Color3.fromRGB(150, 150, 150)
+v26.TextTransparency = 0.1
+v26.TextSize = 14
+v26.Font = Enum.Font.GothamSemibold
+v26.TextXAlignment = Enum.TextXAlignment.Right
+
+-- 閉じるボタン
+local v27 = Instance.new("TextButton", v23)
+v27.Size = UDim2.new(0, 25, 0, 25)
+v27.Position = UDim2.new(1, - 30, 0, 5)
+v27.Text = "✖" 
+v27.TextColor3 = Color3.fromRGB(255, 100, 100)
+v27.BackgroundTransparency = 1
+v27.TextSize = 20
+v27.Font = Enum.Font.GothamBold
+
+-- 🔑 キー入力フィールド (かっこよく変更)
+local KEY_INPUT_BOX = Instance.new("TextBox", v23)
+KEY_INPUT_BOX.Size = UDim2.new(0.9, 0, 0, 35)
+KEY_INPUT_BOX.Position = UDim2.new(0.05, 0, 0, 40)
+KEY_INPUT_BOX.BackgroundColor3 = Color3.fromRGB(45, 45, 45) -- 入力ボックスの背景
+KEY_INPUT_BOX.TextColor3 = Color3.fromRGB(200, 200, 255)
+KEY_INPUT_BOX.PlaceholderText = "🔑 Access Key..."
+KEY_INPUT_BOX.Text = ""
+KEY_INPUT_BOX.Font = Enum.Font.Gotham
+KEY_INPUT_BOX.TextSize = 16
+KEY_INPUT_BOX.TextXAlignment = Enum.TextXAlignment.Left
+Instance.new("UICorner", KEY_INPUT_BOX).CornerRadius = UDim.new(0, 8)
+
+-- 🔑 検証ボタン (かっこよく変更)
+local KEY_CHECK_BUTTON = Instance.new("TextButton", v23)
+KEY_CHECK_BUTTON.Size = UDim2.new(0.9, 0, 0, 40)
+KEY_CHECK_BUTTON.Position = UDim2.new(0.05, 0, 0, 90)
+KEY_CHECK_BUTTON.BackgroundColor3 = Color3.fromRGB(0, 120, 255) -- 青色の検証ボタン
+KEY_CHECK_BUTTON.TextColor3 = Color3.fromRGB(255, 255, 255)
+KEY_CHECK_BUTTON.Text = "🔑 キーを認証"
+KEY_CHECK_BUTTON.Font = Enum.Font.GothamBold
+KEY_CHECK_BUTTON.TextSize = 16
+Instance.new("UICorner", KEY_CHECK_BUTTON).CornerRadius = UDim.new(0, 8)
+
+-- Key 検証ボタンに Gradient を追加
+local KEY_BUTTON_GRADIENT = Instance.new("UIGradient", KEY_CHECK_BUTTON)
+KEY_BUTTON_GRADIENT.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0.0, Color3.fromRGB(0, 100, 255)),
+    ColorSequenceKeypoint.new(1.0, Color3.fromRGB(0, 200, 255))
+})
+KEY_BUTTON_GRADIENT.Rotation = 90
+
+-- Auto Kill ボタン (キー検証後に表示されるもの)
+local vu28 = Instance.new("TextButton", v23)
+vu28.Size = UDim2.new(0.9, 0, 0, 60) -- サイズを大きく
+vu28.Position = UDim2.new(0.05, 0, 0, 50)
+vu28.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+vu28.TextColor3 = Color3.fromRGB(255, 255, 255)
+vu28.Text = "オフ (Raid Auto Kill)"
+vu28.Font = Enum.Font.GothamBold
+vu28.TextSize = 18
+vu28.Visible = false 
+Instance.new("UICorner", vu28).CornerRadius = UDim.new(0, 8)
+
+-- Auto Kill ボタンの Gradient
+local AUTO_KILL_GRADIENT = Instance.new("UIGradient", vu28)
+AUTO_KILL_GRADIENT.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0.0, Color3.fromRGB(70, 70, 70)),
+    ColorSequenceKeypoint.new(1.0, Color3.fromRGB(50, 50, 50))
+})
+AUTO_KILL_GRADIENT.Rotation = 90
+
+-- 🔑 キー検証ロジック
+KEY_CHECK_BUTTON.MouseButton1Click:Connect(function()
+    if KEY_INPUT_BOX.Text == CORRECT_KEY then
+        IS_KEY_VALID = true
+        
+        -- 検証成功後の UI 変更
+        KEY_INPUT_BOX.Visible = false
+        KEY_CHECK_BUTTON.Visible = false
+        
+        v23.Size = UDim2.new(0, 250, 0, 110) -- GUIのサイズを小さくする
+        vu28.Visible = true 
+        vu28.Position = UDim2.new(0.05, 0, 0, 40) -- Auto Kill ボタンを上に移動
+
+        vu24.Text = "✅ Raid Auto Kill"
+        vu24.TextColor3 = Color3.fromRGB(0, 255, 100)
+    else
+        IS_KEY_VALID = false
+        KEY_INPUT_BOX.Text = "❌ 無効なキーです"
+        KEY_INPUT_BOX.TextColor3 = Color3.fromRGB(255, 50, 50) 
+        
+        task.wait(2)
+        KEY_INPUT_BOX.Text = ""
+        KEY_INPUT_BOX.TextColor3 = Color3.fromRGB(200, 200, 255)
+    end
+end)
+
+-- 📌 Auto Kill ボタンのロジック
+vu28.MouseButton1Click:Connect(function()
+    if not IS_KEY_VALID then return end
+
+    vu5 = not vu5
+    if vu5 then
+        vu28.Text = "オン (Raid Auto Kill 🟢)"
+        vu28.BackgroundColor3 = Color3.fromRGB(0, 85, 255)
+        AUTO_KILL_GRADIENT.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0.0, Color3.fromRGB(0, 150, 255)),
+            ColorSequenceKeypoint.new(1.0, Color3.fromRGB(0, 85, 255))
+        })
+    else
+        vu28.Text = "オフ (Raid Auto Kill 🔴)"
+        vu28.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+        AUTO_KILL_GRADIENT.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0.0, Color3.fromRGB(70, 70, 70)),
+            ColorSequenceKeypoint.new(1.0, Color3.fromRGB(50, 50, 50))
+        })
+        if vu7 then
+            vu7:Disconnect()
+        end
+    end
+end)
+
+-- 📌 閉じるボタンのロジック (変更なし)
+v27.MouseButton1Click:Connect(function()
+    vu5 = false
+    if vu7 then
+        vu7:Disconnect()
+    end
+    if vu6 then
+        vu6:Destroy()
+    end
+    vu22:Destroy()
+end)
